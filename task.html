@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glow — Beautiful Single‑File Page</title>
+  <meta name="description" content="A modern, attractive single-file HTML page with animations, glass cards, and responsive layout." />
+  <style>
+    :root{
+      --bg-1: 255, 99, 132;
+      --bg-2: 99, 102, 241;
+      --bg-3: 56, 189, 248;
+      --text: 245, 246, 248;
+      --muted: 208, 214, 222;
+      --card: 255, 255, 255;
+      --glass: 255,255,255,0.08;
+      --accent: 255, 214, 10;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.15);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: rgb(var(--text));
+      background: radial-gradient(circle at 10% 10%, rgba(var(--bg-1),.30), transparent 40%),
+                  radial-gradient(circle at 90% 20%, rgba(var(--bg-2),.30), transparent 35%),
+                  radial-gradient(circle at 20% 90%, rgba(var(--bg-3),.35), transparent 40%),
+                  #0b1220;
+      overflow-x:hidden;
+    }
+
+    /* Animated gradient halo */
+    .halo{
+      position: fixed; inset: -20vmax; z-index:-1; filter: blur(80px); opacity:.65;
+      background: conic-gradient(from 180deg at 50% 50%, rgba(var(--bg-1),.3), rgba(var(--bg-2),.25), rgba(var(--bg-3),.25), rgba(var(--bg-1),.3));
+      animation: spin 30s linear infinite;
+      will-change: transform;
+    }
+    @keyframes spin{to{transform: rotate(1turn)}}
+
+    header{
+      position: sticky; top:0; z-index:50; backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(5,10,25,.7), rgba(5,10,25,.15));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav{
+      max-width: 1100px; margin: 0 auto; padding: 14px 20px; display:flex; align-items:center; justify-content:space-between;
+    }
+    .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit}
+    .logo{
+      width:38px;height:38px; border-radius:12px; display:grid; place-items:center; 
+      background: linear-gradient(135deg, rgba(var(--bg-1),.9), rgba(var(--bg-2),.9));
+      box-shadow: var(--shadow);
+      font-weight:900;
+    }
+    .brand span{font-weight:800; letter-spacing:.5px}
+
+    .nav a{color:rgba(var(--muted), .95); text-decoration:none; margin:0 10px; font-weight:600}
+    .nav a:hover{color:rgb(var(--text))}
+
+    .cta{
+      padding:10px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 20px rgba(0,0,0,.25);
+    }
+
+    main{max-width:1100px; margin:0 auto; padding: 40px 20px 80px}
+
+    .hero{
+      display:grid; grid-template-columns: 1.05fr 0.95fr; gap:30px; align-items:center; margin-top: 40px;
+    }
+    .hero h1{font-size: clamp(36px, 5vw, 64px); line-height:1.05; margin:0 0 10px}
+    .hero p{color: rgba(var(--muted),.95); margin:0 0 20px; font-size: clamp(16px, 1.4vw, 20px)}
+    .pillbar{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 26px}
+    .pill{padding:8px 12px; border-radius:999px; background: rgba(var(--card), .06); border:1px solid rgba(255,255,255,.14)}
+
+    .actions{display:flex; gap:12px; flex-wrap:wrap}
+    .btn{
+      display:inline-flex; align-items:center; gap:10px; padding:12px 18px; font-weight:700; text-decoration:none; color:#0b1220;
+      background: linear-gradient(180deg, #fff, #e9eef6); border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .btn.alt{background: rgba(255,255,255,.1); color: rgb(var(--text)); border:1px solid rgba(255,255,255,.18)}
+
+    .card{
+      background: rgba(var(--glass)); border:1px solid rgba(255,255,255,.14); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow:hidden; position:relative;
+    }
+    .card .shine{position:absolute; inset:0; background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.18) 20%, transparent 40%); transform: translateX(-100%);
+      animation: sweep 6s ease-in-out infinite;
+    }
+    @keyframes sweep{50%{transform:translateX(0)} 100%{transform: translateX(120%)}}
+
+    .preview{aspect-ratio: 16/11; display:grid; place-items:center; font-weight:800; font-size: clamp(22px, 3vw, 36px);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(var(--bg-2),.15), transparent 60%),
+                  radial-gradient(700px 400px at 80% 80%, rgba(var(--bg-3),.15), transparent 50%),
+                  rgba(255,255,255,.04);
+    }
+
+    .features{margin:70px 0 10px; display:grid; grid-template-columns: repeat(3,1fr); gap:16px}
+    .feature{padding:18px}
+    .feature h3{margin:10px 0 6px}
+    .feature p{margin:0; color: rgba(var(--muted),.95)}
+    .icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2)}
+
+    .gallery{margin: 60px 0; display:grid; grid-template-columns: repeat(12, 1fr); gap:12px}
+    .gallery .g1{grid-column: span 7}
+    .gallery .g2{grid-column: span 5}
+
+    .testimonials{display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; margin-top: 10px}
+    .quote{padding:18px; font-style:italic; color: rgba(var(--muted),.95)}
+    .quote strong{color: rgb(var(--text))}
+
+    .cta-wide{margin:70px 0; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:24px}
+    .cta-wide h2{margin:0}
+
+    footer{opacity:.9; text-align:center; padding:30px 10px; color: rgba(var(--muted),.95)}
+
+    /* Responsive */
+    @media (max-width: 900px){
+      .hero{grid-template-columns: 1fr;}
+      .features{grid-template-columns: 1fr;}
+      .gallery{grid-template-columns: 1fr;}
+      .gallery .g1,.gallery .g2{grid-column: auto}
+      .testimonials{grid-template-columns: 1fr}
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .halo{animation: none}
+      .card .shine{animation: none}
+    }
+  </style>
+</head>
+<body>
+  <div class="halo" aria-hidden="true"></div>
+  <header>
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="#">
+        <div class="logo" aria-hidden="true">✨</div>
+        <span>Glow</span>
+      </a>
+      <div>
+        <a href="#features">Features</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#contact" class="cta">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Create beautiful pages in minutes</h1>
+        <p>Drop this file on any server and you’ve got a stylish, responsive landing page with glass cards, subtle animations, and no dependencies.</p>
+        <div class="pillbar" role="list">
+          <div class="pill" role="listitem">Responsive</div>
+          <div class="pill" role="listitem">Single file</div>
+          <div class="pill" role="listitem">Accessible</div>
+          <div class="pill" role="listitem">Lightweight</div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="#features" aria-label="See features">Get Started
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn alt" href="#gallery">Preview</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="shine" aria-hidden="true"></div>
+        <div class="preview">Your product here</div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">⚡</div>
+        <h3>Fast & Lightweight</h3>
+        <p>Pure HTML/CSS. No frameworks needed. Loads quickly on any device.</p>
+      </article>
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">🎨</div>
+        <h3>Modern Aesthetic</h3>
+        <p>Glassmorphism, soft shadows, and elegant gradients out of the box.</p>
+      </article>
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">🔒</div>
+        <h3>Accessible by Design</h3>
+        <p>Semantic markup, contrast‑aware palette, and reduced‑motion support.</p>
+      </article>
+    </section>
+
+    <section id="gallery" class="gallery">
+      <div class="card g1">
+        <div class="shine" aria-hidden="true"></div>
+        <div class="preview">Hero Section</div>
+      </div>
+      <div class="card g2">
+        <div class="shine" aria-hidden="true"></div>
+        <div class="preview">Feature Cards</div>
+      </div>
+    </section>
+
+    <section class="testimonials">
+      <article class="card quote">“It looks premium without any bloat. Dropped it into my project and shipped.” <br><strong>— Alex, Indie Dev</strong></article>
+      <article class="card quote">“The glass cards and animated halo are *chef’s kiss*.” <br><strong>— Priya, Designer</strong></article>
+      <article class="card quote">“One file. Instant wow factor. Perfect for hackathons.” <br><strong>— Sam, Student</strong></article>
+    </section>
+
+    <section id="contact" class="card cta-wide" aria-labelledby="cta-title">
+      <h2 id="cta-title">Ready to use this template?</h2>
+      <div class="actions">
+        <a href="#" class="btn">Download</a>
+        <a href="#" class="btn alt">Duplicate</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <small>© <span id="year"></span> Glow Template. Built with ♥ in pure HTML/CSS.</small>
+  </footer>
+
+  <script>
+    // tiny enhancement
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+
